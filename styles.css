@@ -845,6 +845,9 @@ b, strong { font-weight: 700; }
   background: var(--grad); color: #fff; font-family: var(--font-display); font-size: 11px; font-weight: 800;
 }
 .admin-user small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.btn-exit { padding: 9px 15px; font-size: 12.5px; color: var(--pink-deep); border-color: rgba(218, 41, 28, .24); }
+.btn-exit svg { width: 17px; height: 17px; }
+.btn-exit:hover { background: var(--pink-soft); border-color: rgba(218, 41, 28, .5); color: var(--grape); }
 
 .admin-content { padding: 26px 30px 44px; display: flex; flex-direction: column; gap: 20px; }
 
@@ -1274,7 +1277,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; min-
   .admin-nav button span.nav-badge { display: none !important; }
   .admin-side-foot { display: none; }
   .admin-topbar { padding: 16px 18px; flex-wrap: wrap; }
-  .admin-top-actions { width: 100%; justify-content: space-between; }
+  .admin-top-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
   .admin-content { padding: 18px 14px 34px; }
   .stat-row { grid-template-columns: 1fr; }
   .pm-top { flex-direction: column; gap: 8px; }
