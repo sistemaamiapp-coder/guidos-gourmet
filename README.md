@@ -30,12 +30,12 @@ O raio de entrega já funciona porque o seed traz a loja ancorada no Centro de S
 
 Os pedidos, o cardápio e as avaliações ficam sincronizados na nuvem, então aparecem em qualquer aparelho — inclusive para o administrador. Se a conexão falhar, o site continua funcionando no modo local daquele navegador.
 
-O banco usa o mesmo projeto Supabase do Amor em Pedaços, com tabelas e funções prefixadas em `gg_`, portanto as duas lojas não se enxergam.
+O banco é um projeto Supabase próprio desta loja, com tabelas e funções prefixadas em `gg_`, portanto nada se mistura com outras lojas.
 
 Para ativar (uma única vez):
 
-1. Entre em <https://supabase.com/dashboard> com a conta GitHub `sistemaamiapp-coder`.
-2. Abra o projeto `uanrqgnsrfvcxdwtenjy`.
+1. Entre em <https://supabase.com/dashboard> com a conta `werleyvenceslau17@gmail.com`.
+2. Abra o projeto `obrptfxagnzwhshgljjr`.
 3. Vá em **SQL Editor → New query**, cole todo o conteúdo de `scripts/gg-setup.sql` e clique em **Run**.
 4. Abra o site, entre no painel com a senha `1234` e o cardápio inicial será publicado automaticamente na nuvem.
 

@@ -57,8 +57,8 @@ const ADMIN_TAB_KEY = 'guidosGourmet.adminTab.v1';
 const GEO_KEY = 'guidosGourmet.geo.v1';
 
 /* Banco online (Supabase). A chave publicável é pública por design. */
-const CLOUD_URL = 'https://uanrqgnsrfvcxdwtenjy.supabase.co';
-const CLOUD_KEY = 'sb_publishable_fG0B8csKs73RiZwcEQoOAg_zT_Jx2jE';
+const CLOUD_URL = 'https://obrptfxagnzwhshgljjr.supabase.co';
+const CLOUD_KEY = 'sb_publishable_Cxn5sVTAQf-gOBr0WJjzpQ_AN_l2kxz';
 
 const APP_IMAGES = [
   'assets/img/hero-guidos.jpg', 'assets/img/kit-50-salgados.jpg', 'assets/img/kit-aniversario.jpg',
