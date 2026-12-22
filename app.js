@@ -535,7 +535,13 @@ async function cloudLoadAdmin(silent = false) {
     data.media = Array.isArray(d.media) ? d.media : data.media;
     return true;
   } catch (e) {
-    if (!silent) toast('Não foi possível carregar os pedidos online.', 'error');
+    if (!silent) {
+      if (String((e && e.message) || '').indexOf('pin_invalido') >= 0) {
+        toast('A senha deste aparelho não confere com a senha salva na nuvem. Toque em Sair e entre de novo com a senha atual da loja.', 'error');
+      } else {
+        toast('Não foi possível carregar os pedidos online.', 'error');
+      }
+    }
     return false;
   }
 }
@@ -554,7 +560,11 @@ async function pushCatalog() {
     state.cloudCatalogEmpty = false;
     return true;
   } catch (e) {
-    toast('Não foi possível publicar as alterações online.', 'error');
+    if (String((e && e.message) || '').indexOf('pin_invalido') >= 0) {
+      toast('A senha deste aparelho não confere com a senha salva na nuvem. Toque em Sair e entre de novo com a senha atual da loja.', 'error');
+    } else {
+      toast('Não foi possível publicar as alterações online.', 'error');
+    }
     return false;
   }
 }
@@ -3173,7 +3183,11 @@ function bindSettingsForm() {
       try {
         await cloudRpc('gg_admin_change_pin', { p_pin: adminPin(), p_new: pin });
       } catch (err) {
-        toast('Não foi possível trocar a senha na nuvem. Confira sua conexão e tente de novo.', 'error');
+        if (String((err && err.message) || '').indexOf('pin_invalido') >= 0) {
+          toast('A senha deste aparelho não confere com a senha salva na nuvem. Toque em Sair e entre de novo com a senha atual da loja antes de trocar.', 'error');
+        } else {
+          toast('Não foi possível trocar a senha na nuvem. Confira sua conexão e tente de novo.', 'error');
+        }
         return;
       }
     }
@@ -3643,7 +3657,19 @@ async function init() {
     state.adminAuthed = false;
     sessionStorage.removeItem(SESSION_KEY);
   }
-  if (state.adminAuthed && state.cloud) await cloudLoadAdmin(true);
+  if (state.adminAuthed && state.cloud) {
+    let valid = null;
+    try { valid = !!(await cloudRpc('gg_admin_check', { p_pin: state.adminPin })); } catch (e) { valid = null; }
+    if (valid === false) {
+      state.adminAuthed = false;
+      state.adminPin = '';
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(PIN_KEY);
+      toast('A senha deste aparelho não confere com a senha da loja na nuvem. Entre de novo com a senha atual.', 'error');
+    } else if (valid) {
+      await cloudLoadAdmin(true);
+    }
+  }
 
   refreshStorefront();
   applyRoute();
