@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guido's Gourmet · Salgados & bolos de festa</title>
+<meta name="description" content="Salgadinhos fritos na hora, tortas salgadas, bolos de aniversário e kits completos para festas. Peça online e receba em casa.">
+<meta name="theme-color" content="#b21c10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23DA291C'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='36' font-weight='700' fill='%23FFC72C'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=20261222a">
+<link rel="stylesheet" href="theme.css?v=20261222a">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+  <span class="veil"></span>
+</div>
+
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2402f"/>
+      <stop offset="1" stop-color="#a3160c"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16M5 20v-6.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V20M5 17c1.2 1.2 2.4 1.2 3.5 0s2.3-1.2 3.5 0 2.3 1.2 3.5 0 2.3-1.2 3.5 0M12 7V4.5M12 4.5c.9 0 1.5-.6 1.5-1.5 0 .9.6 1.5 1.5 1.5-.9 0-1.5.6-1.5 1.5 0-.9-.6-1.5-1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M3 11h18M4.5 11a7.5 7.5 0 0 1 15 0M12 11V4M6 20h12M8 11l-1.5 9M16 11l1.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-slice" viewBox="0 0 24 24"><path d="M3 20 20 3a10 10 0 0 1-3 12c-2.4 2.4-6 4-9 4l-5 1ZM8 15l4-4M7 20l1.5-4.5M13 10.5 17 10M10.5 13 10 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-snack" viewBox="0 0 24 24"><path d="M6 20c-1.5-3.5-1-7.5 2.5-11.5L12 5l6.5 8c1.5 1.9 2 4 1.5 7M6 20h13M9.5 10.5c.8 1 1.7 1 2.5 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-candy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.3 9.7 5 7v10l3.3-2.7M15.7 9.7 19 7v10l-3.3-2.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drink" viewBox="0 0 24 24"><path d="M7 3h10l-1.2 17a2 2 0 0 1-2 1.9h-3.6a2 2 0 0 1-2-1.9L7 3ZM7.3 9h9.4M12 3v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cupcake" viewBox="0 0 24 24"><path d="M4 13h16M5.5 13l1.6 7h9.8l1.6-7M7 13a5 5 0 0 1 10 0M12 8V6M12 6c.8 0 1.4-.6 1.4-1.4 0 .8.6 1.4 1.4 1.4-.8 0-1.4.6-1.4 1.4 0-.8-.6-1.4-1.4-1.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16.2 16.2 4.3 4.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.2" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20.2" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.7-7.6-9.8a4.3 4.3 0 0 1 7.6-2.6 4.3 4.3 0 0 1 7.6 2.6c0 5.1-7.6 9.8-7.6 9.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7ZM19 15c.3 2 1.2 2.9 3.2 3.2-2 .3-2.9 1.2-3.2 3.2-.3-2-1.2-2.9-3.2-3.2 2-.3 2.9-1.2 3.2-3.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m9 17 3-6h3l-2-3h-2M13 8h3l2 6M8 11h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.6c.4 2.8 2.6 5 5.4 5.4l1.1-1.4 1.9.8-.3 1.6c-3.6.7-8-3.6-8.8-7.2l1.6-.3.8 1.9L9 8.6Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9M7 17H4.5V9.5h15V17H17M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 11.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.8 7.7 8.2 4.4 8.2-4.4M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7-9.3-9.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="9" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V5M4 20h16M8 16v-4M12.5 16V8M17 16v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 13.5a7.6 7.6 0 0 0 0-3l2-1.4-2-3.4-2.2 1a8 8 0 0 0-2.6-1.5L14 3h-4l-.2 2.3A8 8 0 0 0 7.2 6.8l-2.2-1-2 3.4 2 1.4a7.6 7.6 0 0 0 0 3l-2 1.4 2 3.4 2.2-1a8 8 0 0 0 2.6 1.5L10 21h4l.2-2.3a8 8 0 0 0 2.6-1.5l2.2 1 2-3.4-2-1.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l1.2 12H4.3L5.5 8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 10V6.8a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6.5A1.5 1.5 0 0 1 5 5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path d="m12 3 4 4-4 4-4-4 4-4ZM4.9 10.1 8.8 14l-3.9 3.9L1 14l3.9-3.9ZM19.1 10.1 23 14l-3.9 3.9L15.2 14l3.9-3.9ZM12 13l4 4-4 4-4-4 4-4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M6.5 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 9.5v.01M17.5 14.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart2" viewBox="0 0 24 24"><path d="M12 20C7 16.5 3.5 13.4 3.5 9.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 8.5 2.3c0 3.7-3.5 6.8-8.5 10.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.5L20 8.5 15.5 4 4 15.5V20Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m13.5 6 4.5 4.5" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10 12 14.5 16.5 10M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+  <!-- ================= LOJA ================= -->
+  <div id="viewLoja" class="view view-loja">
+    <div class="promo-strip" id="promoStrip">
+      <div class="promo-track">
+        <span><svg><use href="#i-spark"/></svg> Frito na hora, com ingredientes selecionados</span>
+        <span><svg><use href="#i-bike"/></svg> Entrega em até 3h na região</span>
+        <span><svg><use href="#i-heart"/></svg> Kits completos para festas de até 300 pessoas</span>
+        <span><svg><use href="#i-tag"/></svg> Cupom <b>BEMVINDO10</b> na primeira compra</span>
+        <span><svg><use href="#i-spark"/></svg> Frito na hora, com ingredientes selecionados</span>
+        <span><svg><use href="#i-bike"/></svg> Entrega em até 3h na região</span>
+        <span><svg><use href="#i-heart"/></svg> Kits completos para festas de até 300 pessoas</span>
+        <span><svg><use href="#i-tag"/></svg> Cupom <b>BEMVINDO10</b> na primeira compra</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/" aria-label="Ir para o início">
+          <span class="logo-mark">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="19" fill="url(#logoGrad)"/>
+              <text x="32" y="44" text-anchor="middle" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffc72c">G</text>
+              <circle cx="46.5" cy="17.5" r="2.6" fill="#ffe9a8"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong class="brand-name" id="brandName">Guido's Gourmet</strong>
+            <small class="brand-tag" id="brandTag">salgados &amp; bolos de festa</small>
+          </span>
+        </a>
+
+        <div class="top-actions">
+          <button class="status-pill" id="storeStatus" type="button" title="Horário de funcionamento"></button>
+          <label class="search-box" for="searchInput">
+            <svg><use href="#i-search"/></svg>
+            <input id="searchInput" type="search" placeholder="Buscar salgado, torta, bolo, kit..." autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <button class="btn btn-soft btn-orders" id="btnMeusPedidos" type="button">
+            <svg><use href="#i-bag"/></svg><span>Meus pedidos</span>
+          </button>
+          <button class="btn btn-cart" id="btnCart" type="button" aria-label="Abrir carrinho">
+            <svg><use href="#i-cart"/></svg>
+            <span class="cart-label">Carrinho</span>
+            <b class="cart-count" id="cartCount">0</b>
+          </button>
+          <button class="icon-btn admin-key" id="btnAdmin" type="button" title="Área do administrador" aria-label="Área do administrador">
+            <svg><use href="#i-lock"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav class="cat-nav" id="catNav" aria-label="Categorias do cardápio"></nav>
+    </header>
+
+    <main class="shop-main">
+      <section class="hero" id="heroSection">
+        <div class="hero-copy">
+          <span class="eyebrow"><svg><use href="#i-spark"/></svg> <span id="heroBadge">feito no dia</span></span>
+          <h1 id="heroTitle">Sua festa,<br><em>pronta para servir.</em></h1>
+          <p id="heroSubtitle">Da cozinha do Guido: salgadinhos fritos na hora, tortas salgadas, bolos de aniversário e kits completos para qualquer comemoração.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" type="button" data-act="scroll-menu">
+              Ver cardápio <svg><use href="#i-arrow"/></svg>
+            </button>
+            <a class="btn btn-ghost btn-lg" id="heroWhats" target="_blank" rel="noopener">
+              <svg><use href="#i-whatsapp"/></svg> Falar no WhatsApp
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div><strong id="statRating">4,8</strong><span>3 avaliações</span></div>
+            <div><strong id="statOrders">100%</strong><span>feito na hora</span></div>
+            <div><strong id="statEta">90–180</strong><span>minutos de entrega</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-photo">
+            <img id="heroImage" src="assets/img/hero-guidos.jpg" alt="Mesa de festa com salgadinhos fritos, empadinhas, tortas salgadas e bolo de chocolate">
+            <span class="hero-photo-glow" aria-hidden="true"></span>
+          </div>
+          <div class="float-card float-rating">
+            <span class="float-icon"><svg><use href="#i-star"/></svg></span>
+            <div><strong>4,8 / 5</strong><small>3 avaliações</small></div>
+          </div>
+          <div class="float-card float-delivery">
+            <span class="float-icon mint"><svg><use href="#i-bike"/></svg></span>
+            <div><strong id="floatEta">90–180 min</strong><small id="floatEtaLabel">entrega no mesmo dia</small></div>
+          </div>
+          <div class="float-chip"><svg><use href="#i-heart"/></svg> feito na hora</div>
+        </div>
+      </section>
+
+      <section class="menu-head">
+        <div>
+          <span class="eyebrow"><svg><use href="#i-grid"/></svg> cardápio completo</span>
+          <h2>Monte a sua <em>festa</em></h2>
+        </div>
+        <div class="menu-head-side">
+          <span class="chip" id="menuCount">0 itens</span>
+          <span class="chip ghost"><svg><use href="#i-clock"/></svg> <span id="menuHours">09:00 – 19:00</span></span>
+        </div>
+      </section>
+
+      <div id="menuSections" class="menu-sections"></div>
+
+      <section class="reviews-section" id="reviewsSection">
+        <div class="menu-head">
+          <div>
+            <span class="eyebrow"><svg><use href="#i-heart2"/></svg> mural de clientes</span>
+            <h2>Quem contrata, <em>volta</em></h2>
+          </div>
+          <div class="rating-summary">
+            <strong id="ratingAvg">4,8</strong>
+            <span class="stars" id="ratingStars"></span>
+            <small id="ratingCount">3 avaliações</small>
+          </div>
+        </div>
+        <div class="review-grid" id="reviewGrid"></div>
+      </section>
+
+      <section class="store-info">
+        <div class="info-card">
+          <span class="info-icon"><svg><use href="#i-bike"/></svg></span>
+          <h3>Entrega cuidadosa</h3>
+          <p id="infoDelivery">Enviamos em até <b>180 min</b> na região. Frete <b>R$ 18,00</b>, grátis acima de R$ 300.</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon"><svg><use href="#i-pix"/></svg></span>
+          <h3>Pagamento fácil</h3>
+          <p>Pix, crédito ou débito na entrega. Pedido mínimo de <span id="infoMin">R$ 80,00</span>.</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon"><svg><use href="#i-spark"/></svg></span>
+          <h3>Feito na hora</h3>
+          <p>Fritura e forno na hora da saída, sem conservantes. Da nossa cozinha para a sua festa.</p>
+        </div>
+        <div class="info-card contact-card">
+          <span class="info-icon"><svg><use href="#i-whatsapp"/></svg></span>
+          <h3>Fale com a gente</h3>
+          <p id="infoPhone">(11) 99999-0000</p>
+          <a class="link-arrow" id="infoInstagram" target="_blank" rel="noopener">@guidosgourmet <svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shop-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-mark small">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="19" fill="url(#logoGrad)"/><text x="32" y="44" text-anchor="middle" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffc72c">G</text><circle cx="46.5" cy="17.5" r="2.6" fill="#ffe9a8"/></svg>
+          </span>
+          <div>
+            <strong id="footerName">Guido's Gourmet</strong>
+            <p id="footerAddress">Rua das Palmeiras, 210 — Centro, São Paulo</p>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <p>Dom a sáb · 8h às 20h · entrega em até 3h</p>
+          <p class="mono">© <span id="footerYear"></span> · feito na hora, para a sua festa</p>
+        </div>
+        <button class="footer-admin" id="btnAdminFooter" type="button">
+          <svg><use href="#i-lock"/></svg> Área do administrador
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= ADMIN ================= -->
+  <div id="viewAdmin" class="view view-admin" hidden>
+    <div class="admin-shell">
+      <aside class="admin-side">
+        <div class="admin-brand">
+          <span class="logo-mark small">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="19" fill="url(#logoGrad)"/><text x="32" y="44" text-anchor="middle" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffc72c">G</text><circle cx="46.5" cy="17.5" r="2.6" fill="#ffe9a8"/></svg>
+          </span>
+          <div>
+            <strong id="adminBrandName">Guido's Gourmet</strong>
+            <small>painel do administrador</small>
+          </div>
+        </div>
+        <nav class="admin-nav" id="adminNav">
+          <button type="button" data-tab="visao" class="active"><svg><use href="#i-grid"/></svg> Visão geral</button>
+          <button type="button" data-tab="pedidos"><svg><use href="#i-bag"/></svg> Pedidos <span class="nav-badge" id="navBadgeOrders"></span></button>
+          <button type="button" data-tab="cardapio"><svg><use href="#i-cake"/></svg> Cardápio</button>
+          <button type="button" data-tab="categorias"><svg><use href="#i-tag"/></svg> Categorias</button>
+          <button type="button" data-tab="cupons"><svg><use href="#i-tag"/></svg> Cupons</button>
+          <button type="button" data-tab="relatorios"><svg><use href="#i-chart"/></svg> Relatórios</button>
+          <button type="button" data-tab="avaliacoes"><svg><use href="#i-star"/></svg> Avaliações</button>
+          <button type="button" data-tab="config"><svg><use href="#i-settings"/></svg> Configurações</button>
+        </nav>
+        <div class="admin-side-foot">
+          <button type="button" class="side-link" id="btnVerLoja"><svg><use href="#i-external"/></svg> Ver loja</button>
+          <button type="button" class="side-link" id="btnSairAdmin"><svg><use href="#i-lock"/></svg> Sair</button>
+          <p class="side-version mono">v1.0 · admin</p>
+        </div>
+      </aside>
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="admin-title">
+            <h1 id="adminPageTitle">Visão geral</h1>
+            <p id="adminPageSub">Acompanhe o movimento da sua cozinha de festas.</p>
+          </div>
+          <div class="admin-top-actions">
+            <label class="switch-field" title="Abrir ou fechar a loja agora">
+              <span class="switch"><input type="checkbox" id="storeOpenToggle"><i></i></span>
+              <span class="switch-label" id="storeOpenLabel">Loja aberta</span>
+            </label>
+            <button class="btn btn-soft" id="btnAdminLoja" type="button"><svg><use href="#i-external"/></svg> Ver loja</button>
+            <div class="admin-user" title="Administrador da conta"><span>AD</span><small>admin</small></div>
+          </div>
+        </header>
+        <div class="admin-content" id="adminContent"></div>
+      </div>
+    </div>
+
+    <div class="admin-lock" id="adminLock" hidden>
+      <div class="lock-card">
+        <span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="19" fill="url(#logoGrad)"/><text x="32" y="44" text-anchor="middle" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffc72c">G</text><circle cx="46.5" cy="17.5" r="2.6" fill="#ffe9a8"/></svg></span>
+        <span class="eyebrow"><svg><use href="#i-lock"/></svg> acesso restrito</span>
+        <h2>Painel <em>administrativo</em></h2>
+        <p>Digite o PIN de administrador para gerenciar a loja.</p>
+        <form id="lockForm" autocomplete="off">
+          <label class="pin-field">
+            <svg><use href="#i-lock"/></svg>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" aria-label="PIN de administrador">
+          </label>
+          <p class="lock-error" id="lockError" role="alert"></p>
+          <button class="btn btn-primary btn-block" type="submit">Entrar no painel <svg><use href="#i-arrow"/></svg></button>
+        </form>
+        <button class="link-quiet" id="btnLockBack" type="button">Voltar para a loja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer do carrinho -->
+<div class="drawer-layer" id="drawerLayer" hidden>
+  <div class="drawer-backdrop" data-close-drawer></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Carrinho">
+    <header class="drawer-head">
+      <div>
+        <span class="eyebrow"><svg><use href="#i-cart"/></svg> seu pedido</span>
+        <h2>Carrinho</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close-drawer aria-label="Fechar carrinho"><svg><use href="#i-x"/></svg></button>
+    </header>
+    <div class="drawer-body" id="cartBody"></div>
+    <footer class="drawer-foot" id="cartFoot"></footer>
+  </aside>
+</div>
+
+<!-- Modal genérico -->
+<div class="modal-layer" id="modalLayer" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<div class="print-area" id="printArea" aria-hidden="true"></div>
+
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="app.js?v=20261222a"></script>
+</body>
+</html>
