@@ -488,14 +488,17 @@ b, strong { font-weight: 700; }
 /* ---------- reviews ---------- */
 .reel-rail {
   display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px;
+  justify-content: center;
+  justify-content: safe center;
   scroll-snap-type: x mandatory; scrollbar-width: thin;
 }
+.reels-section .menu-head { margin-top: 26px; }
 .reel-rail::-webkit-scrollbar { height: 8px; }
 .reel-rail::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
 .reel-card {
   position: relative; flex: none; width: 178px; aspect-ratio: 9 / 16; padding: 0;
   border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
-  background: #2b2118; cursor: pointer; scroll-snap-align: start;
+  background: #2b2118; cursor: pointer; scroll-snap-align: center;
   box-shadow: var(--shadow-sm);
   transition: transform .2s ease, box-shadow .2s ease;
 }
