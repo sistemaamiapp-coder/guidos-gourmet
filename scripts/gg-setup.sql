@@ -13,6 +13,7 @@ insert into public.gg_private (id, admin_pin) values (1, '1234')
   on conflict (id) do nothing;
 
 alter table public.gg_private add column if not exists site_disabled boolean not null default false;
+alter table public.gg_private add column if not exists control_key text;
 
 create table if not exists public.gg_settings (
   id int primary key default 1 check (id = 1),
@@ -79,6 +80,18 @@ create or replace function public.gg_is_disabled()
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select site_disabled from gg_private where id = 1), false)
 $$;
+
+-- Troca o estado do site usando a chave de controle (devolve true se o site ficou ativo)
+create or replace function public.gg_toggle_site(p_key text, p_disabled boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if p_key is null or p_key = '' then raise exception 'chave_ausente'; end if;
+  if (select control_key from gg_private where id = 1) is distinct from p_key then
+    raise exception 'chave_invalida';
+  end if;
+  update gg_private set site_disabled = coalesce(p_disabled, false), updated_at = now() where id = 1;
+  return not coalesce(p_disabled, false);
+end $$;
 
 -- Catálogo público (sem dados privados)
 create or replace function public.gg_public_catalog()
@@ -294,6 +307,9 @@ end $$;
 -- ---------- permissões ----------
 revoke all on function public.gg_check_pin(text) from public, anon, authenticated;
 revoke all on function public.gg_is_disabled() from public, anon, authenticated;
+
+revoke all on function public.gg_toggle_site(text, boolean) from public;
+grant execute on function public.gg_toggle_site(text, boolean) to anon;
 
 revoke all on function public.gg_public_catalog() from public;
 grant execute on function public.gg_public_catalog() to anon;
