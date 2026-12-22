@@ -84,11 +84,13 @@ $$;
 -- Troca o estado do site usando a chave de controle (devolve true se o site ficou ativo)
 create or replace function public.gg_toggle_site(p_key text, p_disabled boolean)
 returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_key text;
 begin
   if p_key is null or p_key = '' then raise exception 'chave_ausente'; end if;
-  if (select control_key from gg_private where id = 1) is distinct from p_key then
-    raise exception 'chave_invalida';
-  end if;
+  select control_key into v_key from gg_private where id = 1;
+  if v_key is null then raise exception 'chave_nao_configurada'; end if;
+  if v_key is distinct from p_key then raise exception 'chave_invalida'; end if;
   update gg_private set site_disabled = coalesce(p_disabled, false), updated_at = now() where id = 1;
   return not coalesce(p_disabled, false);
 end $$;
