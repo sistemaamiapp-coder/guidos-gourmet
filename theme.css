@@ -45,7 +45,7 @@ em {
 .topbar { background: rgba(255, 247, 232, .9); border-bottom: 1px solid var(--line); }
 .brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: 0; }
 .brand-tag { font-size: 9px; font-weight: 700; letter-spacing: .26em; color: var(--pink-deep); }
-.logo-mark { filter: drop-shadow(0 6px 14px rgba(178, 28, 16, .22)); }
+.logo-mark { filter: drop-shadow(0 6px 14px rgba(122, 63, 10, .26)); }
 .search-box { background: #fffdf7; }
 .btn-cart { background: var(--pink-deep); box-shadow: 0 12px 26px -14px rgba(178, 28, 16, .55); }
 .cat-btn { background: transparent; border-color: var(--line-strong); font-size: 12.5px; }
