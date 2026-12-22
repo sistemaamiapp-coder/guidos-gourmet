@@ -12,6 +12,8 @@ create table if not exists public.gg_private (
 insert into public.gg_private (id, admin_pin) values (1, '1234')
   on conflict (id) do nothing;
 
+alter table public.gg_private add column if not exists site_disabled boolean not null default false;
+
 create table if not exists public.gg_settings (
   id int primary key default 1 check (id = 1),
   data jsonb not null default '{}'::jsonb,
@@ -73,10 +75,16 @@ returns boolean language sql stable security definer set search_path = public as
   select exists(select 1 from gg_private where id = 1 and admin_pin = p_pin)
 $$;
 
+create or replace function public.gg_is_disabled()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select site_disabled from gg_private where id = 1), false)
+$$;
+
 -- Catálogo público (sem dados privados)
 create or replace function public.gg_public_catalog()
 returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object(
+  select case when gg_is_disabled() then jsonb_build_object('disabled', true)
+  else jsonb_build_object(
     'settings', coalesce((select data from gg_settings where id = 1), '{}'::jsonb),
     'categories', coalesce((
       select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'icon', icon) order by sort)
@@ -91,19 +99,22 @@ returns jsonb language sql stable security definer set search_path = public as $
       select jsonb_agg(r.data order by r.created_at desc)
       from (select data, created_at from gg_reviews where approved order by created_at desc limit 60) r
     ), '[]'::jsonb)
-  )
+  ) end
 $$;
 
 -- Login do administrador (verifica o PIN no servidor)
 create or replace function public.gg_admin_check(p_pin text)
-returns boolean language sql stable security definer set search_path = public as $$
-  select gg_check_pin(p_pin)
-$$;
+returns boolean language plpgsql stable security definer set search_path = public as $$
+begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
+  return gg_check_pin(p_pin);
+end $$;
 
 -- Pedidos e avaliações completos para o painel
 create or replace function public.gg_admin_data(p_pin text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   return jsonb_build_object(
     'orders', coalesce((
@@ -130,6 +141,7 @@ declare
   v_status text;
   v_created timestamptz;
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if jsonb_typeof(payload) <> 'object' then raise exception 'pedido_invalido'; end if;
   if jsonb_array_length(v_items) < 1 or jsonb_array_length(v_items) > 60 then raise exception 'itens_invalidos'; end if;
   if coalesce(length(payload->'customer'->>'name'), 0) < 2 then raise exception 'cliente_invalido'; end if;
@@ -167,11 +179,13 @@ $$;
 
 -- Registra uso do cupom
 create or replace function public.gg_coupon_used(p_code text)
-returns void language sql security definer set search_path = public as $$
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   update gg_coupons
   set data = jsonb_set(data, '{uses}', to_jsonb(coalesce((data->>'uses')::int, 0) + 1))
   where upper(data->>'code') = upper(p_code);
-$$;
+end $$;
 
 -- Avaliação enviada pelo cliente
 create or replace function public.gg_rate_order(p_order_id text, p_review jsonb)
@@ -179,6 +193,7 @@ returns void language plpgsql security definer set search_path = public, extensi
 declare
   v_data jsonb;
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   select data into v_data from gg_orders where id = p_order_id for update;
   if v_data is null then raise exception 'pedido_nao_encontrado'; end if;
   if coalesce((v_data->>'rated')::boolean, false) then raise exception 'ja_avaliado'; end if;
@@ -198,6 +213,7 @@ create or replace function public.gg_admin_save_catalog(
 )
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   if jsonb_typeof(p_categories) <> 'array' or jsonb_typeof(p_products) <> 'array'
      or jsonb_typeof(p_coupons) <> 'array' then
@@ -232,6 +248,7 @@ end $$;
 create or replace function public.gg_admin_set_status(p_pin text, p_id text, p_status text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   if p_status not in ('novo', 'preparo', 'pronto', 'entrega', 'concluido', 'cancelado') then
     raise exception 'status_invalido';
@@ -250,6 +267,7 @@ end $$;
 create or replace function public.gg_admin_delete_review(p_pin text, p_id text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   delete from gg_reviews where id = p_id;
 end $$;
@@ -258,6 +276,7 @@ end $$;
 create or replace function public.gg_admin_delete_order(p_pin text, p_id text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   delete from gg_orders where id = p_id;
 end $$;
@@ -266,6 +285,7 @@ end $$;
 create or replace function public.gg_admin_change_pin(p_pin text, p_new text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   if p_new is null or length(btrim(p_new)) < 4 or length(p_new) > 64 then raise exception 'pin_formato'; end if;
   update gg_private set admin_pin = btrim(p_new), updated_at = now() where id = 1;
@@ -273,6 +293,7 @@ end $$;
 
 -- ---------- permissões ----------
 revoke all on function public.gg_check_pin(text) from public, anon, authenticated;
+revoke all on function public.gg_is_disabled() from public, anon, authenticated;
 
 revoke all on function public.gg_public_catalog() from public;
 grant execute on function public.gg_public_catalog() to anon;
@@ -353,7 +374,8 @@ create policy "gg-media exclusao" on storage.objects
 -- Catálogo público, agora com a lista de mídias
 create or replace function public.gg_public_catalog()
 returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object(
+  select case when gg_is_disabled() then jsonb_build_object('disabled', true)
+  else jsonb_build_object(
     'settings', coalesce((select data from gg_settings where id = 1), '{}'::jsonb),
     'categories', coalesce((
       select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'icon', icon) order by sort)
@@ -369,13 +391,14 @@ returns jsonb language sql stable security definer set search_path = public as $
       from (select data, created_at from gg_reviews where approved order by created_at desc limit 60) r
     ), '[]'::jsonb),
     'media', coalesce((select items from gg_media_store where id = 1), '[]'::jsonb)
-  )
+  ) end
 $$;
 
 -- Painel: pedidos, avaliações e mídias
 create or replace function public.gg_admin_data(p_pin text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   return jsonb_build_object(
     'orders', coalesce((
@@ -400,6 +423,7 @@ declare
   v_clean jsonb := '[]'::jsonb;
   v_item jsonb;
 begin
+  if gg_is_disabled() then raise exception 'site_desativado'; end if;
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
   if jsonb_typeof(v_items) <> 'array' then raise exception 'formato_invalido'; end if;
   if jsonb_array_length(v_items) > 30 then raise exception 'limite_excedido'; end if;

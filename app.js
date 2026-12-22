@@ -506,6 +506,10 @@ async function cloudBootstrap() {
     const cat = await cloudRpc('gg_public_catalog');
     if (!cat) throw new Error('empty');
     state.cloud = true;
+    if (cat.disabled === true) {
+      state.siteDisabled = true;
+      return true;
+    }
     const hasCatalog = Array.isArray(cat.products) && cat.products.length > 0;
     state.cloudCatalogEmpty = !hasCatalog;
     if (hasCatalog) {
@@ -671,7 +675,13 @@ async function adminLogin(pin) {
   let ok = false;
   if (state.cloud) {
     try { ok = !!(await cloudRpc('gg_admin_check', { p_pin: pin })); }
-    catch (e) { ok = false; }
+    catch (e) {
+      ok = false;
+      if (String((e && e.message) || '').indexOf('site_desativado') >= 0) {
+        state.siteDisabled = true;
+        renderSiteOffline();
+      }
+    }
   } else {
     ok = pin === String(data.settings.adminPin);
   }
@@ -3647,6 +3657,22 @@ function bindGlobal() {
 /* ------------------------------------------------------------
    19. Inicialização
    ------------------------------------------------------------ */
+function renderSiteOffline() {
+  const fab = document.getElementById('cartFab');
+  if (fab) fab.remove();
+  const app = document.getElementById('app');
+  if (app) app.style.display = 'none';
+  const wrap = document.createElement('div');
+  wrap.id = 'siteOffline';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:var(--cream,#fff7e8);padding:24px;';
+  wrap.innerHTML = '<div style="max-width:440px;text-align:center;">'
+    + '<div style="width:56px;height:6px;border-radius:99px;background:var(--gold,#ffc72c);margin:0 auto 22px;"></div>'
+    + '<h1 style="font-size:24px;color:var(--ink,#27251f);margin:0 0 10px;font-weight:800;">Loja temporariamente indisponível</h1>'
+    + '<p style="font-size:14px;color:var(--muted,#85796a);line-height:1.6;margin:0;">O site está em manutenção neste momento. Volte em breve.</p>'
+    + '</div>';
+  document.body.appendChild(wrap);
+}
+
 async function init() {
   data = loadData();
   state.cart = loadJSON(CART_KEY, []);
@@ -3669,6 +3695,11 @@ async function init() {
 
   bindGlobal();
   await cloudBootstrap();
+
+  if (state.siteDisabled) {
+    renderSiteOffline();
+    return;
+  }
 
   if (state.adminAuthed && state.cloud && !state.adminPin) {
     state.adminAuthed = false;
