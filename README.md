@@ -35,7 +35,7 @@ O banco é um projeto Supabase próprio desta loja, com tabelas e funções pref
 Para ativar (uma única vez):
 
 1. Entre em <https://supabase.com/dashboard> com a conta `werleyvenceslau17@gmail.com`.
-2. Abra o projeto `obrptfxagnzwhshgljjr`.
+2. Abra o projeto `guidos-gourmet` (reference ID `obrptfxagnzwhshgljjr` — é ele que forma o endereço da API, `https://obrptfxagnzwhshgljjr.supabase.co`).
 3. Vá em **SQL Editor → New query**, cole todo o conteúdo de `scripts/gg-setup.sql` e clique em **Run**.
 4. Abra o site, entre no painel com a senha `1234` e o cardápio inicial será publicado automaticamente na nuvem.
 
