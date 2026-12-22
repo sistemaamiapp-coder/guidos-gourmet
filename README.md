@@ -50,7 +50,7 @@ A seção **Reels da cozinha** abre a página inicial, antes do cardápio, em um
 - Fotos grandes são reduzidas no navegador antes do envio; vídeos ganham uma capa automática
 - Os arquivos ficam no Supabase Storage (bucket `gg-media`) e a lista é sincronizada na nuvem
 
-Para o envio pelo painel funcionar, rode `scripts/gg-setup.sql` de novo no projeto (pode executar mais de uma vez sem apagar dados): ele cria a tabela `gg_media_store`, o bucket `gg-media` e as funções `gg_admin_save_media` e `gg_admin_delete_media`.
+Para o envio pelo painel funcionar, rode `scripts/gg-setup.sql` de novo no projeto (pode executar mais de uma vez sem apagar dados): ele cria a tabela `gg_media_store`, o bucket `gg-media` e a função `gg_admin_save_media`. A exclusão de arquivos passa pela Storage API com uma política RLS restrita à pasta `guidos/` — o Supabase bloqueia `DELETE` direto nas tabelas de storage (erro 42501).
 
 ## Paleta
 

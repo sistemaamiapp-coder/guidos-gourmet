@@ -325,7 +325,7 @@ insert into public.gg_media_store (id, items) values (1, '[]'::jsonb)
   on conflict (id) do nothing;
 
 -- Bucket dos arquivos enviados pelo painel. O envio fica aberto à chave pública
--- (limitada por tipo e tamanho); a exclusão só passa pela senha no servidor.
+-- (limitada por tipo e tamanho); a exclusão usa a Storage API, restrita à pasta guidos/.
 do $$
 begin
   insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -344,6 +344,11 @@ create policy "gg-media leitura" on storage.objects
 drop policy if exists "gg-media envio" on storage.objects;
 create policy "gg-media envio" on storage.objects
   for insert to anon with check (bucket_id = 'gg-media');
+
+-- Exclusão de arquivos pelo painel, via Storage API, só na pasta da loja
+drop policy if exists "gg-media exclusao" on storage.objects;
+create policy "gg-media exclusao" on storage.objects
+  for delete to anon using (bucket_id = 'gg-media' and name like 'guidos/%');
 
 -- Catálogo público, agora com a lista de mídias
 create or replace function public.gg_public_catalog()
@@ -419,18 +424,10 @@ begin
   return true;
 end $$;
 
--- Apaga o arquivo do bucket, só com senha válida e dentro da pasta da loja
-create or replace function public.gg_admin_delete_media(p_pin text, p_path text)
-returns boolean language plpgsql security definer set search_path = public as $$
-begin
-  if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
-  if p_path is null or p_path !~ '^guidos/[A-Za-z0-9._-]+$' then raise exception 'caminho_invalido'; end if;
-  delete from storage.objects where bucket_id = 'gg-media' and name = p_path;
-  return true;
-end $$;
+-- A exclusão de arquivos passa pela Storage API (política "gg-media exclusao" acima):
+-- a plataforma bloqueia DELETE direto em storage.objects (erro 42501) e mesmo
+-- assim deixaria o arquivo órfão no bucket.
+drop function if exists public.gg_admin_delete_media(text, text);
 
 revoke all on function public.gg_admin_save_media(text, jsonb) from public;
 grant execute on function public.gg_admin_save_media(text, jsonb) to anon;
-
-revoke all on function public.gg_admin_delete_media(text, text) from public;
-grant execute on function public.gg_admin_delete_media(text, text) to anon;

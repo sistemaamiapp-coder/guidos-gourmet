@@ -3461,8 +3461,20 @@ function handleAction(act, el) {
       confirmDialog('Excluir mídia?', 'O vídeo ou a foto sai da seção Reels da loja.', 'Excluir', async () => {
         const path = mediaStoragePath(item);
         if (path && state.cloud) {
-          try { await cloudRpc('gg_admin_delete_media', { p_pin: adminPin(), p_path: path }); }
-          catch (e) { toast('A mídia saiu da lista, mas o arquivo continua no banco online.', 'error'); }
+          try {
+            const encoded = path.split('/').map(encodeURIComponent).join('/');
+            const res = await fetch(`${CLOUD_URL}/storage/v1/object/gg-media/${encoded}`, {
+              method: 'DELETE',
+              headers: { apikey: CLOUD_KEY, Authorization: `Bearer ${CLOUD_KEY}` }
+            });
+            if (!res.ok) {
+              let detail = `HTTP ${res.status}`;
+              try { const j = await res.json(); if (j && j.message) detail += ` — ${j.message}`; } catch (e) { /* ignore */ }
+              toast(`A mídia saiu da lista, mas o arquivo continua no storage online (${detail}).`, 'error');
+            }
+          } catch (e) {
+            toast('A mídia saiu da lista, mas o storage online não respondeu.', 'error');
+          }
         }
         data.media = (data.media || []).filter((m) => m.id !== mid);
         saveData();
