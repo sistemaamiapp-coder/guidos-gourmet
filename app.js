@@ -514,9 +514,11 @@ async function cloudBootstrap() {
       data.products = cat.products;
       data.coupons = Array.isArray(cat.coupons) ? cat.coupons : data.coupons;
       data.reviews = Array.isArray(cat.reviews) ? cat.reviews : data.reviews;
-      data.media = Array.isArray(cat.media) ? cat.media : data.media;
-      try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
     }
+    if (Array.isArray(cat.media) && (cat.media.length > 0 || hasCatalog)) {
+      data.media = cat.media;
+    }
+    try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
     return true;
   } catch (e) {
     state.cloud = false;
@@ -682,8 +684,11 @@ async function adminLogin(pin) {
   if (state.cloud) {
     const seeded = state.cloudCatalogEmpty;
     state.cloudCatalogEmpty = false;
+    if (seeded) {
+      await pushCatalog();
+      await pushMedia();
+    }
     await cloudLoadAdmin(true);
-    if (seeded) await pushCatalog();
   }
   return true;
 }
