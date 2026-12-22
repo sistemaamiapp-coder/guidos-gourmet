@@ -1168,9 +1168,18 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; min-
 .pin-field:focus-within { border-color: var(--fuchsia); box-shadow: 0 0 0 4px rgba(200, 32, 42, .1); }
 .pin-field svg { width: 17px; height: 17px; color: var(--muted); }
 .pin-field input {
-  flex: 1; border: 0; outline: 0; font-size: 24px; letter-spacing: .5em;
+  flex: 1; min-width: 0; border: 0; outline: 0; font-size: 17px; letter-spacing: .1em;
   padding: 8px 0 8px 8px; background: transparent; font-family: var(--font-display); color: var(--ink);
 }
+.eye-btn {
+  flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px;
+  border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.eye-btn:hover { background: var(--pink-soft); color: var(--pink-deep); }
+.eye-btn svg { width: 18px; height: 18px; }
+.field-pass { display: flex; align-items: center; gap: 6px; }
+.field-pass input { flex: 1; min-width: 0; }
+.field-pass .eye-btn { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); }
 .lock-error { color: var(--danger); font-size: 11.5px; min-height: 17px; font-weight: 600; }
 .lock-card .link-quiet { margin-top: 10px; }
 

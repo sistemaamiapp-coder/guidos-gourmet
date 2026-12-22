@@ -267,8 +267,8 @@ create or replace function public.gg_admin_change_pin(p_pin text, p_new text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
-  if p_new !~ '^\d{4,8}$' then raise exception 'pin_formato'; end if;
-  update gg_private set admin_pin = p_new, updated_at = now() where id = 1;
+  if p_new is null or length(btrim(p_new)) < 4 or length(p_new) > 64 then raise exception 'pin_formato'; end if;
+  update gg_private set admin_pin = btrim(p_new), updated_at = now() where id = 1;
 end $$;
 
 -- ---------- permissões ----------

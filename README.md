@@ -7,7 +7,7 @@ Sistema irmão do Amor em Pedaços (mesma arquitetura, identidade visual e catá
 ## Acesso ao painel
 
 - Endereço: `#/admin` (botão "Área do administrador" no rodapé do site)
-- PIN inicial: `1234` — altere em **Configurações › Segurança**
+- Senha inicial: `1234` — troque em **Configurações › Segurança** por qualquer senha de 4 a 64 caracteres (letras, números e símbolos)
 
 ## O que o painel oferece
 
@@ -37,9 +37,9 @@ Para ativar (uma única vez):
 1. Entre em <https://supabase.com/dashboard> com a conta GitHub `sistemaamiapp-coder`.
 2. Abra o projeto `uanrqgnsrfvcxdwtenjy`.
 3. Vá em **SQL Editor → New query**, cole todo o conteúdo de `scripts/gg-setup.sql` e clique em **Run**.
-4. Abra o site, entre no painel com o PIN `1234` e o cardápio inicial será publicado automaticamente na nuvem.
+4. Abra o site, entre no painel com a senha `1234` e o cardápio inicial será publicado automaticamente na nuvem.
 
-O PIN é verificado no servidor. Recomendamos trocá-lo por 6 a 8 dígitos em **Configurações › Segurança**.
+A senha é conferida no servidor, então vale para todos os aparelhos. Ela aceita de 4 a 64 caracteres de qualquer tipo; o campo tem um olho para conferir o que foi digitado.
 
 ## Paleta
 

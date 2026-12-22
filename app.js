@@ -2715,11 +2715,17 @@ function adminSettingsHTML() {
 
           <section class="settings-card">
             <div class="settings-card-head">
-              <div><h3>Segurança</h3><p>PIN de acesso ao painel, verificado na nuvem.</p></div>
+              <div><h3>Segurança</h3><p>Senha de acesso ao painel, verificada na nuvem.</p></div>
               <button class="btn btn-soft btn-sm" type="submit" data-save="Segurança">Salvar</button>
             </div>
-            <div class="field"><label for="stPin">Novo PIN (4 a 8 dígitos)</label><input id="stPin" name="newPin" inputmode="numeric" maxlength="8" placeholder="Deixe vazio para manter ${'•'.repeat(4)}"></div>
-            <p style="font-size:11px;color:var(--muted-2);margin-top:8px;">Recomendamos um PIN de 6 a 8 dígitos. Ele protege o painel e as alterações do cardápio em todos os aparelhos.</p>
+            <div class="field">
+              <label for="stPin">Nova senha (4 a 64 caracteres)</label>
+              <div class="field-pass">
+                <input id="stPin" name="newPin" type="password" maxlength="64" autocomplete="new-password" placeholder="Deixe vazio para manter a atual">
+                <button class="eye-btn" type="button" data-eye="stPin" aria-label="Mostrar senha" aria-pressed="false">${icon('eye')}</button>
+              </div>
+            </div>
+            <p style="font-size:11px;color:var(--muted-2);margin-top:8px;">Pode usar letras, números e símbolos. A senha é conferida no servidor e vale para todos os aparelhos.</p>
           </section>
 
           <section class="settings-card">
@@ -2862,7 +2868,7 @@ function bindSettingsForm() {
 
     const pin = String(fd.get('newPin') || '').trim();
     if (pin) {
-      if (!/^\d{4,8}$/.test(pin)) { toast('O PIN deve ter de 4 a 8 dígitos.', 'error'); return; }
+      if (pin.length < 4 || pin.length > 64) { toast('A senha precisa ter de 4 a 64 caracteres.', 'error'); return; }
     }
     if (!s.payment.pix && !s.payment.card && !s.payment.cash) {
       toast('Ative pelo menos uma forma de pagamento.', 'error');
@@ -2900,7 +2906,7 @@ function bindSettingsForm() {
       try {
         await cloudRpc('gg_admin_change_pin', { p_pin: adminPin(), p_new: pin });
       } catch (err) {
-        toast('Não foi possível alterar o PIN online.', 'error');
+        toast('Não foi possível trocar a senha na nuvem. Confira sua conexão e tente de novo.', 'error');
         return;
       }
     }
@@ -2922,6 +2928,8 @@ function bindSettingsForm() {
       toast(`${saveLabel ? saveLabel + ': ' : ''}configurações salvas, mas não foi possível localizar o endereço. Confira o endereço da loja ou tente salvar novamente.`, 'error');
     } else if (saveLabel === 'Entrega e operação' && s.deliveryEnabled && s.deliveryRadiusKm > 0 && s.storeLat != null) {
       toast(`Entrega e operação — Configurações salvas! Raio de ${String(s.deliveryRadiusKm).replace('.', ',')} km ativo a partir do endereço da loja.`);
+    } else if (saveLabel === 'Segurança' && pin) {
+      toast('Senha do painel atualizada. Use a nova senha para entrar em qualquer aparelho.');
     } else {
       toast(saveLabel ? `${saveLabel} — alterações salvas.` : 'Configurações salvas!');
     }
@@ -3199,8 +3207,21 @@ function bindGlobal() {
     renderMenu();
   });
 
-  $('#btnCart').addEventListener('click', () => { renderCart(); openDrawer(); });
-  $('#btnMeusPedidos').addEventListener('click', openMyOrders);
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('[data-eye]');
+    if (!btn) return;
+    const input = document.getElementById(btn.dataset.eye);
+    if (!input) return;
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(reveal));
+    btn.setAttribute('aria-label', reveal ? 'Ocultar senha' : 'Mostrar senha');
+    btn.querySelector('use').setAttribute('href', reveal ? '#i-eye-off' : '#i-eye');
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
+
+  $('#btnCart').addEventListener('click', () => { renderCart(); openDrawer(); });  $('#btnMeusPedidos').addEventListener('click', openMyOrders);
   $('#btnAdmin').addEventListener('click', openAdmin);
   $('#btnAdminFooter').addEventListener('click', openAdmin);
   $('#btnVerLoja').addEventListener('click', goStore);
@@ -3251,7 +3272,7 @@ function bindGlobal() {
       startAdminPolling();
       toast('Bem-vinda ao seu painel!');
     } else {
-      $('#lockError').textContent = 'PIN incorreto. Tente novamente.';
+      $('#lockError').textContent = 'Senha incorreta. Tente novamente.';
       $('#pinInput').select();
     }
   });
