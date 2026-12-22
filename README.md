@@ -44,7 +44,7 @@ A senha é conferida no servidor, então vale para todos os aparelhos. Ela aceit
 
 ## Reels da cozinha
 
-A seção **Reels da cozinha** na página inicial mostra os bastidores da loja em um carrossel horizontal: toque em um cartão para assistir o vídeo (ou abrir a foto) em tela cheia. O painel, na aba **Mídias**, permite enviar novos vídeos e fotos direto do aparelho, escrever a legenda de cada item, reordenar, esconder da vitrine ou excluir.
+A seção **Reels da cozinha** abre a página inicial, antes do cardápio, em um carrossel horizontal centralizado: toque em um cartão para assistir o vídeo (ou abrir a foto) em tela cheia. Novos vídeos e fotos entram preenchendo as laterais do item já existente. O painel, na aba **Mídias**, permite enviar arquivos direto do aparelho, escrever a legenda de cada item, reordenar, esconder da vitrine ou excluir.
 
 - Formatos aceitos: MP4, WebM, JPG, PNG e WebP, até 19 MB por arquivo e 30 itens no total
 - Fotos grandes são reduzidas no navegador antes do envio; vídeos ganham uma capa automática
