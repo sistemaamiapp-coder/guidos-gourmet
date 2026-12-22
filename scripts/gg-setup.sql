@@ -205,19 +205,19 @@ begin
   end if;
   if jsonb_array_length(p_products) > 500 then raise exception 'muitos_produtos'; end if;
 
-  delete from gg_categories;
+  delete from gg_categories where true;
   insert into gg_categories (id, name, icon, sort)
   select coalesce(e->>'id', ''), coalesce(e->>'name', ''), coalesce(nullif(e->>'icon', ''), 'cake'), (ord - 1)::int
   from jsonb_array_elements(p_categories) with ordinality as t(e, ord)
   where coalesce(e->>'id', '') <> '';
 
-  delete from gg_products;
+  delete from gg_products where true;
   insert into gg_products (id, sort, data)
   select e->>'id', (ord - 1)::int, e
   from jsonb_array_elements(p_products) with ordinality as t(e, ord)
   where coalesce(e->>'id', '') <> '';
 
-  delete from gg_coupons;
+  delete from gg_coupons where true;
   insert into gg_coupons (id, sort, data)
   select e->>'id', (ord - 1)::int, e
   from jsonb_array_elements(p_coupons) with ordinality as t(e, ord)
