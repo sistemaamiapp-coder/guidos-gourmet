@@ -384,8 +384,23 @@ function seedData() {
       { id: 'c3', code: 'KITFESTA15', type: 'percent', value: 15, minOrder: 350, active: true, uses: 12, limit: 40, expires: '2027-06-30' }
     ],
     orders,
-    reviews
+    reviews,
+    media: seedMedia()
   };
+}
+
+function seedMedia() {
+  return [
+    {
+      id: 'm-reel-cozinha',
+      kind: 'video',
+      src: 'assets/video/reels/guidos-reel-01.mp4',
+      poster: 'assets/video/reels/guidos-reel-01.jpg',
+      caption: 'Salgadinho fritando na hora',
+      visible: true,
+      addedAt: new Date().toISOString()
+    }
+  ];
 }
 
 /* ------------------------------------------------------------
@@ -439,6 +454,7 @@ function loadData() {
   const stored = loadJSON(DB_KEY, null);
   if (stored && stored.version === 2 && Array.isArray(stored.products) && stored.settings) {
     normalizeSettings(stored.settings);
+    if (!Array.isArray(stored.media)) stored.media = seedMedia();
     return stored;
   }
   const fresh = seedData();
@@ -498,6 +514,7 @@ async function cloudBootstrap() {
       data.products = cat.products;
       data.coupons = Array.isArray(cat.coupons) ? cat.coupons : data.coupons;
       data.reviews = Array.isArray(cat.reviews) ? cat.reviews : data.reviews;
+      data.media = Array.isArray(cat.media) ? cat.media : data.media;
       try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
     }
     return true;
@@ -515,6 +532,7 @@ async function cloudLoadAdmin(silent = false) {
     if (!d) return false;
     data.orders = Array.isArray(d.orders) ? d.orders : [];
     data.reviews = Array.isArray(d.reviews) ? d.reviews : [];
+    data.media = Array.isArray(d.media) ? d.media : data.media;
     return true;
   } catch (e) {
     if (!silent) toast('Não foi possível carregar os pedidos online.', 'error');
@@ -544,6 +562,97 @@ async function pushCatalog() {
 function scheduleCatalogSync() {
   clearTimeout(state.cloudSyncTimer);
   state.cloudSyncTimer = setTimeout(() => { pushCatalog(); }, 700);
+}
+
+const MEDIA_LIMIT_BYTES = 19 * 1024 * 1024;
+const MEDIA_MAX_ITEMS = 30;
+const MEDIA_TYPES = ['video/mp4', 'video/webm', 'image/jpeg', 'image/png', 'image/webp'];
+
+function pushMedia() {
+  const pin = adminPin();
+  if (!state.cloud || !pin) return Promise.resolve(false);
+  return cloudRpc('gg_admin_save_media', { p_pin: pin, p_items: data.media || [] })
+    .then(() => true)
+    .catch(() => { toast('Não foi possível salvar as mídias na nuvem.', 'error'); return false; });
+}
+
+function mediaStoragePath(item) {
+  if (!item || typeof item.src !== 'string') return null;
+  const m = item.src.match(/\/storage\/v1\/object\/public\/gg-media\/(.+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function shrinkImage(file) {
+  if (file.type !== 'image/jpeg' || file.size < 1024 * 1024) return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (bitmap.close) bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+  if (!blob || blob.size >= file.size) return file;
+  return new File([blob], file.name.replace(/\.jpe?g$/i, '.jpg'), { type: 'image/jpeg' });
+}
+
+// Extrai um quadro do vídeo para usar como capa na vitrine e no painel.
+async function captureVideoPoster(file) {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.src = url;
+  try {
+    await new Promise((resolve, reject) => {
+      const done = () => { clearTimeout(timer); resolve(); };
+      const timer = setTimeout(done, 8000);
+      video.onloadeddata = done;
+      video.onerror = () => { clearTimeout(timer); reject(new Error('video')); };
+    });
+    video.currentTime = Math.min(1.2, (video.duration || 2) / 3);
+    await new Promise((resolve) => {
+      const done = () => { clearTimeout(timer); resolve(); };
+      const timer = setTimeout(done, 4000);
+      video.onseeked = done;
+    });
+    const ratio = (video.videoWidth && video.videoHeight) ? video.videoWidth / video.videoHeight : 9 / 16;
+    const canvas = document.createElement('canvas');
+    canvas.width = 360;
+    canvas.height = Math.max(1, Math.round(360 / ratio));
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    if (!blob) return null;
+    return new File([blob], 'capa.jpg', { type: 'image/jpeg' });
+  } catch (e) {
+    return null;
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function uploadMediaFile(file) {
+  const kind = file.type.startsWith('video/') ? 'video' : 'photo';
+  const ext = (file.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || (kind === 'video' ? 'mp4' : 'jpg');
+  const path = `guidos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const res = await fetch(`${CLOUD_URL}/storage/v1/object/gg-media/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD_KEY,
+      Authorization: `Bearer ${CLOUD_KEY}`,
+      'content-type': file.type || 'application/octet-stream',
+      'x-upsert': 'false'
+    },
+    body: file
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`${res.status} ${detail.slice(0, 160)}`);
+  }
+  return { kind, src: `${CLOUD_URL}/storage/v1/object/public/gg-media/${path}`, path };
 }
 
 async function adminLogin(pin) {
@@ -994,6 +1103,54 @@ function renderReviews() {
         </div>
       </div>
     </article>`).join('');
+}
+
+/* ------------------------------------------------------------
+   6.4 Reels e fotos
+   ------------------------------------------------------------ */
+function visibleMedia() {
+  return (data.media || []).filter((m) => m && m.visible !== false && m.src);
+}
+
+function renderReels() {
+  const section = $('#reelsSection');
+  const rail = $('#reelRail');
+  if (!section || !rail) return;
+  const items = visibleMedia();
+  section.hidden = items.length === 0;
+  const hint = $('#reelHint');
+  if (hint) hint.hidden = !items.some((m) => m.kind === 'video');
+  if (!items.length) { rail.innerHTML = ''; return; }
+  rail.innerHTML = items.map((m, i) => {
+    const label = esc(m.caption || (m.kind === 'video' ? 'Abrir vídeo' : 'Abrir foto'));
+    const media = m.kind === 'video'
+      ? `<video src="${esc(m.src)}"${m.poster ? ` poster="${esc(m.poster)}"` : ''} preload="metadata" muted playsinline loop tabindex="-1"></video><span class="reel-play"><svg><use href="#i-play"/></svg></span>`
+      : `<img src="${esc(m.src)}" alt="${label}" loading="lazy" tabindex="-1">`;
+    return `<button class="reel-card ${m.kind === 'video' ? 'is-video' : 'is-photo'}" type="button" data-reel="${i}" aria-label="${label}">${media}${m.caption ? `<span class="reel-cap">${esc(m.caption)}</span>` : ''}</button>`;
+  }).join('');
+}
+
+function openLightbox(index) {
+  const items = visibleMedia();
+  const item = items[index];
+  if (!item) return;
+  const stage = $('#mediaStage');
+  const cap = $('#mediaCaption');
+  stage.innerHTML = item.kind === 'video'
+    ? `<video src="${esc(item.src)}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} controls autoplay playsinline></video>`
+    : `<img src="${esc(item.src)}" alt="${esc(item.caption || 'Foto da loja')}">`;
+  cap.textContent = item.caption || '';
+  cap.hidden = !item.caption;
+  $('#mediaLightbox').hidden = false;
+  document.body.classList.add('no-scroll');
+}
+
+function closeLightbox() {
+  const box = $('#mediaLightbox');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  $('#mediaStage').innerHTML = '';
+  document.body.classList.remove('no-scroll');
 }
 
 /* ------------------------------------------------------------
@@ -1588,6 +1745,7 @@ const ADMIN_TITLES = {
   cupons: ['Cupons', 'Crie promoções para atrair mais pedidos.'],
   relatorios: ['Relatórios', 'Vendas, produtos e formas de pagamento.'],
   avaliacoes: ['Avaliações', 'Veja e modere o que os clientes dizem.'],
+  midias: ['Mídias', 'Vídeos e fotos da seção Reels.'],
   config: ['Configurações', 'Identidade, operação e segurança da loja.']
 };
 
@@ -1675,12 +1833,14 @@ function renderAdmin() {
   else if (t === 'cupons') content.innerHTML = adminCouponsHTML();
   else if (t === 'relatorios') content.innerHTML = adminReportsHTML();
   else if (t === 'avaliacoes') content.innerHTML = adminReviewsHTML();
+  else if (t === 'midias') content.innerHTML = adminMediaHTML();
   else content.innerHTML = adminSettingsHTML();
 
   if (t === 'visao') renderChart();
   if (t === 'config') bindSettingsForm();
   if (t === 'cardapio') bindAdminMenuEvents();
   if (t === 'relatorios') bindReportEvents();
+  if (t === 'midias') bindMediaEvents();
 }
 
 function ordersInRange(from, to) {
@@ -2629,6 +2789,113 @@ function adminReviewsHTML() {
 }
 
 /* ------------------------------------------------------------
+   16.4 Administração — mídias (Reels)
+   ------------------------------------------------------------ */
+function adminMediaHTML() {
+  const items = data.media || [];
+  const shown = items.filter((m) => m.visible !== false).length;
+  const note = state.cloud
+    ? 'Os arquivos vão para o Supabase Storage e aparecem em todos os aparelhos.'
+    : 'Modo local: sem nuvem no momento, então o envio de arquivos fica indisponível. A lista abaixo continua valendo neste navegador.';
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Vídeos e fotos</h2><p>${items.length} ${items.length === 1 ? 'item' : 'itens'} · ${shown} visível(s) na loja</p></div>
+        <div class="panel-head-actions">
+          <label class="btn btn-soft">${icon('upload')} Enviar fotos<input id="mediaPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+          <label class="btn btn-soft">${icon('film')} Enviar vídeo<input id="mediaVideoInput" type="file" accept="video/mp4,video/webm" hidden></label>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p class="media-note">${note}</p>
+        <p class="media-note muted">MP4, WebM, JPG, PNG e WebP, até 19 MB por arquivo e ${MEDIA_MAX_ITEMS} itens no total. Fotos grandes são reduzidas no navegador antes do envio.</p>
+        <p class="media-progress" id="mediaProgress" hidden></p>
+        ${items.length ? `<div class="media-list">
+          ${items.map((m, i) => `
+            <article class="media-row ${m.visible === false ? 'is-off' : ''}">
+              <span class="media-thumb">${m.kind === 'video'
+                ? (m.poster ? `<img src="${esc(m.poster)}" alt="">` : icon('film'))
+                : `<img src="${esc(m.src)}" alt="">`}</span>
+              <div class="media-info">
+                <input class="media-cap" type="text" maxlength="90" data-media-caption="${esc(m.id)}" value="${esc(m.caption || '')}" placeholder="Legenda opcional" aria-label="Legenda da mídia">
+                <small>${m.kind === 'video' ? 'Vídeo' : 'Foto'} · ${m.visible === false ? 'oculto na loja' : 'visível na loja'}</small>
+              </div>
+              <div class="media-actions">
+                <button class="icon-btn" type="button" data-act="media-up" data-media-id="${esc(m.id)}" ${i === 0 ? 'disabled' : ''} title="Mover para cima" aria-label="Mover para cima">${icon('up')}</button>
+                <button class="icon-btn" type="button" data-act="media-down" data-media-id="${esc(m.id)}" ${i === items.length - 1 ? 'disabled' : ''} title="Mover para baixo" aria-label="Mover para baixo">${icon('down')}</button>
+                <button class="icon-btn" type="button" data-act="media-toggle" data-media-id="${esc(m.id)}" title="${m.visible === false ? 'Mostrar na loja' : 'Ocultar da loja'}" aria-label="${m.visible === false ? 'Mostrar na loja' : 'Ocultar da loja'}">${icon(m.visible === false ? 'eye' : 'eye-off')}</button>
+                <button class="icon-btn" type="button" data-act="del-media" data-media-id="${esc(m.id)}" title="Excluir mídia" aria-label="Excluir mídia">${icon('trash')}</button>
+              </div>
+            </article>`).join('')}
+        </div>` : emptyState('film', 'Nenhuma mídia ainda', 'Envie um vídeo ou uma foto para montar a seção Reels da loja.')}
+      </div>
+    </section>`;
+}
+
+function bindMediaEvents() {
+  const photo = $('#mediaPhotoInput');
+  const video = $('#mediaVideoInput');
+  if (photo) photo.addEventListener('change', () => { handleMediaFiles(photo.files, 'photo'); photo.value = ''; });
+  if (video) video.addEventListener('change', () => { handleMediaFiles(video.files, 'video'); video.value = ''; });
+}
+
+async function handleMediaFiles(fileList, wanted) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  if (!state.cloud) {
+    toast('O envio de arquivos precisa da nuvem. Confira a conexão e tente de novo.', 'error');
+    return;
+  }
+  const progress = $('#mediaProgress');
+  let added = 0;
+  for (const file of files) {
+    const isVideo = file.type.startsWith('video/');
+    if (wanted === 'video' ? !isVideo : isVideo) {
+      toast(`"${file.name}" não é ${wanted === 'video' ? 'um vídeo' : 'uma foto'}.`, 'error');
+      continue;
+    }
+    if (MEDIA_TYPES.indexOf(file.type) < 0) { toast(`Formato não aceito: ${file.type || file.name}.`, 'error'); continue; }
+    if (file.size > MEDIA_LIMIT_BYTES) { toast(`"${file.name}" passa de 19 MB.`, 'error'); continue; }
+    if ((data.media || []).length + added >= MEDIA_MAX_ITEMS) { toast(`Limite de ${MEDIA_MAX_ITEMS} itens na seção Reels.`, 'error'); break; }
+    if (progress) { progress.hidden = false; progress.textContent = `Enviando ${file.name}...`; }
+    try {
+      const payload = isVideo ? file : await shrinkImage(file);
+      const posterFile = isVideo ? await captureVideoPoster(file) : null;
+      const uploaded = await uploadMediaFile(payload);
+      let posterUrl = '';
+      if (posterFile) {
+        if (progress) progress.textContent = `Enviando a capa de ${file.name}...`;
+        try {
+          posterUrl = (await uploadMediaFile(posterFile)).src;
+        } catch (e) {
+          posterUrl = '';
+        }
+      }
+      data.media = data.media || [];
+      data.media.push({
+        id: `m-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        kind: uploaded.kind,
+        src: uploaded.src,
+        poster: posterUrl,
+        caption: '',
+        visible: true,
+        addedAt: new Date().toISOString()
+      });
+      added += 1;
+    } catch (err) {
+      toast(`Não consegui enviar "${file.name}": ${(err && err.message) || 'erro na nuvem'}.`, 'error');
+    }
+  }
+  if (progress) { progress.hidden = true; progress.textContent = ''; }
+  if (!added) return;
+  saveData();
+  await pushMedia();
+  renderReels();
+  renderAdmin();
+  toast(added === 1 ? 'Mídia adicionada à loja.' : `${added} mídias adicionadas à loja.`);
+}
+
+/* ------------------------------------------------------------
    17. Administração — configurações
    ------------------------------------------------------------ */
 function adminSettingsHTML() {
@@ -2943,6 +3210,7 @@ function refreshStorefront() {
   applySettings();
   renderCategoryNav();
   renderMenu();
+  renderReels();
   renderReviews();
   renderCart();
 }
@@ -3149,6 +3417,42 @@ function handleAction(act, el) {
       });
       break;
     }
+    case 'media-up':
+    case 'media-down': {
+      const list = data.media || [];
+      const i = list.findIndex((m) => m.id === el.dataset.mediaId);
+      const j = act === 'media-up' ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= list.length) break;
+      const swap = list[i]; list[i] = list[j]; list[j] = swap;
+      saveData(); pushMedia(); renderReels(); renderAdmin();
+      break;
+    }
+    case 'media-toggle': {
+      const item = (data.media || []).find((m) => m.id === el.dataset.mediaId);
+      if (!item) break;
+      item.visible = item.visible === false;
+      saveData(); pushMedia(); renderReels(); renderAdmin();
+      toast(item.visible ? 'Mídia visível na loja.' : 'Mídia escondida da loja.');
+      break;
+    }
+    case 'del-media': {
+      const mid = el.dataset.mediaId;
+      const item = (data.media || []).find((m) => m.id === mid);
+      if (!item) break;
+      confirmDialog('Excluir mídia?', 'O vídeo ou a foto sai da seção Reels da loja.', 'Excluir', async () => {
+        const path = mediaStoragePath(item);
+        if (path && state.cloud) {
+          try { await cloudRpc('gg_admin_delete_media', { p_pin: adminPin(), p_path: path }); }
+          catch (e) { toast('A mídia saiu da lista, mas o arquivo continua no banco online.', 'error'); }
+        }
+        data.media = (data.media || []).filter((m) => m.id !== mid);
+        saveData();
+        await pushMedia();
+        renderAdmin(); renderReels();
+        toast('Mídia excluída.');
+      });
+      break;
+    }
     case 'backup': {
       downloadFile(`backup-${data.settings.storeName.toLowerCase().replace(/\s+/g, '-')}-${todayKey()}.json`, JSON.stringify(data, null, 2), 'application/json');
       toast('Backup baixado.');
@@ -3193,6 +3497,7 @@ function bindGlobal() {
     if (e.key === 'Escape') {
       if (!$('#modalLayer').hidden) closeModal();
       else if (!$('#drawerLayer').hidden) closeDrawer();
+      else if (!$('#mediaLightbox').hidden) closeLightbox();
     }
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
@@ -3205,6 +3510,27 @@ function bindGlobal() {
   $('#searchInput').addEventListener('input', (e) => {
     state.search = e.target.value;
     renderMenu();
+  });
+
+  $('#reelRail').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-reel]');
+    if (card) openLightbox(Number(card.dataset.reel));
+  });
+  $('#mediaClose').addEventListener('click', closeLightbox);
+  $('#mediaLightbox').addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-lightbox]')) closeLightbox();
+  });
+
+  document.addEventListener('change', (e) => {
+    const input = e.target.closest && e.target.closest('[data-media-caption]');
+    if (!input) return;
+    const item = (data.media || []).find((m) => m.id === input.dataset.mediaCaption);
+    if (!item) return;
+    item.caption = input.value.trim();
+    saveData();
+    pushMedia();
+    renderReels();
+    toast('Legenda atualizada.');
   });
 
   document.addEventListener('click', (e) => {

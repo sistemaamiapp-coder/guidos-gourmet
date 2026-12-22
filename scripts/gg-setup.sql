@@ -309,3 +309,128 @@ grant execute on function public.gg_admin_delete_order(text, text) to anon;
 
 revoke all on function public.gg_admin_change_pin(text, text) from public;
 grant execute on function public.gg_admin_change_pin(text, text) to anon;
+
+-- ---------- mídias (Reels) ----------
+create table if not exists public.gg_media_store (
+  id int primary key default 1 check (id = 1),
+  items jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.gg_media_store enable row level security;
+
+revoke all on public.gg_media_store from anon, authenticated, public;
+
+insert into public.gg_media_store (id, items) values (1, '[]'::jsonb)
+  on conflict (id) do nothing;
+
+-- Bucket dos arquivos enviados pelo painel. O envio fica aberto à chave pública
+-- (limitada por tipo e tamanho); a exclusão só passa pela senha no servidor.
+do $$
+begin
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('gg-media', 'gg-media', true, 20971520,
+          array['video/mp4', 'video/webm', 'image/jpeg', 'image/png', 'image/webp'])
+  on conflict (id) do nothing;
+exception when undefined_column then
+  insert into storage.buckets (id, name, public) values ('gg-media', 'gg-media', true)
+  on conflict (id) do nothing;
+end $$;
+
+drop policy if exists "gg-media leitura" on storage.objects;
+create policy "gg-media leitura" on storage.objects
+  for select to anon, authenticated using (bucket_id = 'gg-media');
+
+drop policy if exists "gg-media envio" on storage.objects;
+create policy "gg-media envio" on storage.objects
+  for insert to anon with check (bucket_id = 'gg-media');
+
+-- Catálogo público, agora com a lista de mídias
+create or replace function public.gg_public_catalog()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'settings', coalesce((select data from gg_settings where id = 1), '{}'::jsonb),
+    'categories', coalesce((
+      select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'icon', icon) order by sort)
+      from gg_categories
+    ), '[]'::jsonb),
+    'products', coalesce((select jsonb_agg(data order by sort) from gg_products), '[]'::jsonb),
+    'coupons', coalesce((
+      select jsonb_agg(data order by sort) from gg_coupons
+      where coalesce((data->>'active')::boolean, false)
+    ), '[]'::jsonb),
+    'reviews', coalesce((
+      select jsonb_agg(r.data order by r.created_at desc)
+      from (select data, created_at from gg_reviews where approved order by created_at desc limit 60) r
+    ), '[]'::jsonb),
+    'media', coalesce((select items from gg_media_store where id = 1), '[]'::jsonb)
+  )
+$$;
+
+-- Painel: pedidos, avaliações e mídias
+create or replace function public.gg_admin_data(p_pin text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
+  return jsonb_build_object(
+    'orders', coalesce((
+      select jsonb_agg(o.data || jsonb_build_object(
+        'id', o.id, 'code', o.code, 'status', o.status, 'createdAt', o.created_at
+      ) order by o.created_at desc)
+      from gg_orders o
+    ), '[]'::jsonb),
+    'reviews', coalesce((
+      select jsonb_agg(r.data || jsonb_build_object('id', r.id, 'approved', r.approved) order by r.created_at desc)
+      from gg_reviews r
+    ), '[]'::jsonb),
+    'media', coalesce((select items from gg_media_store where id = 1), '[]'::jsonb)
+  );
+end $$;
+
+-- Grava a lista de mídias (ordem, legenda e visibilidade)
+create or replace function public.gg_admin_save_media(p_pin text, p_items jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_items jsonb := coalesce(p_items, '[]'::jsonb);
+  v_clean jsonb := '[]'::jsonb;
+  v_item jsonb;
+begin
+  if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
+  if jsonb_typeof(v_items) <> 'array' then raise exception 'formato_invalido'; end if;
+  if jsonb_array_length(v_items) > 30 then raise exception 'limite_excedido'; end if;
+  for v_item in select value from jsonb_array_elements(v_items) loop
+    if jsonb_typeof(v_item) <> 'object' then raise exception 'item_invalido'; end if;
+    if coalesce(v_item->>'kind', '') not in ('video', 'photo') then raise exception 'item_invalido'; end if;
+    if length(coalesce(v_item->>'src', '')) < 8 or length(coalesce(v_item->>'src', '')) > 600 then
+      raise exception 'item_invalido';
+    end if;
+    v_clean := v_clean || jsonb_build_object(
+      'id', left(coalesce(v_item->>'id', ''), 40),
+      'kind', v_item->>'kind',
+      'src', v_item->>'src',
+      'poster', left(coalesce(v_item->>'poster', ''), 600),
+      'caption', left(coalesce(v_item->>'caption', ''), 90),
+      'visible', coalesce((v_item->>'visible')::boolean, true),
+      'addedAt', coalesce(v_item->>'addedAt',
+        to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+    );
+  end loop;
+  update gg_media_store set items = v_clean, updated_at = now() where id = 1;
+  return true;
+end $$;
+
+-- Apaga o arquivo do bucket, só com senha válida e dentro da pasta da loja
+create or replace function public.gg_admin_delete_media(p_pin text, p_path text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not gg_check_pin(p_pin) then raise exception 'pin_invalido'; end if;
+  if p_path is null or p_path !~ '^guidos/[A-Za-z0-9._-]+$' then raise exception 'caminho_invalido'; end if;
+  delete from storage.objects where bucket_id = 'gg-media' and name = p_path;
+  return true;
+end $$;
+
+revoke all on function public.gg_admin_save_media(text, jsonb) from public;
+grant execute on function public.gg_admin_save_media(text, jsonb) to anon;
+
+revoke all on function public.gg_admin_delete_media(text, text) from public;
+grant execute on function public.gg_admin_delete_media(text, text) to anon;
