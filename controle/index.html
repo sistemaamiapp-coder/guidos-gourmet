@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Controle do site · Guido's Gourmet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314171e'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23e0b457'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0b0d12; color: #e8eaf0; padding: 24px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 460px; background: #14171e; border: 1px solid #232733;
+    border-radius: 18px; padding: 30px 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .brand-icon {
+    width: 46px; height: 46px; border-radius: 12px; background: #1d222c;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .brand strong { display: block; font-size: 19px; letter-spacing: .3px; }
+  .brand span { display: block; font-size: 10px; letter-spacing: 1.6px; color: #9aa3b2; margin-top: 2px; }
+  h1 { font-size: 24px; margin-bottom: 10px; }
+  .desc { font-size: 13px; color: #9aa3b2; line-height: 1.6; margin-bottom: 18px; }
+  hr { border: none; border-top: 1px solid #232733; margin: 0 0 16px; }
+  .who { font-size: 12px; color: #9aa3b2; margin-bottom: 16px; }
+  .badge {
+    border: 1px solid #232733; border-radius: 12px; padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; }
+  .badge.on .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e88; }
+  .badge.off .dot { background: #ef4444; box-shadow: 0 0 8px #ef444488; }
+  .badge b { display: block; font-size: 14px; margin-bottom: 3px; }
+  .badge p { font-size: 12px; color: #9aa3b2; }
+  .badge.on { border-color: #1d3a2a; }
+  .badge.off { border-color: #3a1d22; }
+  button {
+    width: 100%; border: none; border-radius: 10px; padding: 13px 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+    font-family: inherit;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-ghost { background: #1d222c; color: #e8eaf0; border: 1px solid #2b3040; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .row { display: flex; gap: 10px; }
+  .row button { margin-bottom: 10px; }
+  .msg { font-size: 12.5px; min-height: 18px; margin: 4px 0 14px; line-height: 1.5; }
+  .msg.ok { color: #4ade80; }
+  .msg.err { color: #f87171; }
+  label { display: block; font-size: 12px; color: #9aa3b2; margin-bottom: 12px; }
+  input {
+    width: 100%; margin-top: 6px; background: #1d222c; border: 1px solid #2b3040;
+    border-radius: 10px; padding: 12px 14px; color: #e8eaf0; font-size: 14px;
+    font-family: inherit;
+  }
+  input:focus { outline: 2px solid #e0b45766; border-color: #e0b457; }
+  .back { display: inline-block; font-size: 12.5px; color: #9aa3b2; text-decoration: none; }
+  .back:hover { color: #e8eaf0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <div class="brand-icon">🍽️</div>
+    <div><strong>Guido's Gourmet</strong><span>CARDÁPIO E PEDIDOS</span></div>
+  </div>
+
+  <section id="loginView">
+    <h1>Controle do site</h1>
+    <p class="desc">Desligar o site bloqueia o acesso ao cardápio e aos pedidos. Nada é apagado e o login continua funcionando para religar o sistema.</p>
+    <hr>
+    <p class="who">Entre com a conta de administrador autorizada.</p>
+    <form id="loginForm">
+      <label>E-mail<input type="email" id="email" autocomplete="username" required></label>
+      <label>Senha<input type="password" id="password" autocomplete="current-password" required></label>
+      <button type="submit" class="btn-ghost" id="btnLogin">Entrar no controle</button>
+    </form>
+    <p class="msg" id="loginMsg"></p>
+    <a class="back" href="../">← Voltar ao site</a>
+  </section>
+
+  <section id="panelView" class="hidden">
+    <h1>Controle do site</h1>
+    <p class="desc">Desligar o site bloqueia o acesso ao cardápio e aos pedidos. Nada é apagado e o login continua funcionando para religar o sistema.</p>
+    <hr>
+    <p class="who" id="who">Conectado como —</p>
+    <div class="badge" id="badge">
+      <span class="dot"></span>
+      <div><b id="badgeTitle">—</b><p id="badgeText">—</p></div>
+    </div>
+    <button class="btn-ghost" id="btnCheck">Verificar estado</button>
+    <div class="row">
+      <button class="btn-red" id="btnOff">Desligar o site</button>
+      <button class="btn-green" id="btnOn">Religar o site</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <a class="back" href="../">← Voltar ao site</a>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://obrptfxagnzwhshgljjr.supabase.co';
+const ANON_KEY = 'sb_publishable_Cxn5sVTAQf-gOBr0WJjzpQ_AN_l2kxz';
+const CATALOG_RPC = 'gg_public_catalog';
+const TOGGLE_RPC = 'gg_toggle_site';
+const SESSION_KEY = 'guidos-controle-session';
+
+const $ = (id) => document.getElementById(id);
+let session = loadSession();
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
+}
+function saveSession(s) {
+  session = s;
+  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  else localStorage.removeItem(SESSION_KEY);
+}
+
+function showLogin(msg, kind) {
+  $('panelView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  const el = $('loginMsg');
+  el.textContent = msg || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function showPanel() {
+  $('loginView').classList.add('hidden');
+  $('panelView').classList.remove('hidden');
+  $('who').textContent = 'Conectado como ' + session.email + ' · administrador geral';
+}
+
+function explain(e) {
+  const m = String((e && e.message) || '');
+  if (m.includes('sem_permissao')) return 'Esta conta não é a administradora autorizada para este site.';
+  if (m.includes('nao_autenticado')) return 'Sessão expirada. Entre novamente.';
+  if (m.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
+  if (m.includes('Email not confirmed')) return 'O usuário precisa estar confirmado no painel do Supabase.';
+  if (m.includes('Failed to fetch')) return 'Sem conexão com o Supabase. Verifique a internet.';
+  return m || 'Erro inesperado.';
+}
+
+async function login(email, password) {
+  const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error_description || data.msg || data.message || ('HTTP ' + res.status));
+  saveSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    email: (data.user && data.user.email) || email,
+    expires_at: Date.now() + (data.expires_in || 3600) * 1000
+  });
+}
+
+async function refresh() {
+  if (!session || !session.refresh_token) return false;
+  const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST',
+    headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh_token: session.refresh_token })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return false;
+  saveSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    email: session.email,
+    expires_at: Date.now() + (data.expires_in || 3600) * 1000
+  });
+  return true;
+}
+
+async function ensureSession() {
+  if (!session) return null;
+  if (session.expires_at - Date.now() < 60000) {
+    if (!(await refresh())) { saveSession(null); return null; }
+  }
+  return session;
+}
+
+async function rpc(name, body, useSession) {
+  const headers = { apikey: ANON_KEY, 'Content-Type': 'application/json' };
+  if (useSession) headers.Authorization = 'Bearer ' + session.access_token;
+  else headers.Authorization = 'Bearer ' + ANON_KEY;
+  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+    method: 'POST', headers, body: JSON.stringify(body || {})
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!res.ok) {
+    const m = (data && (data.message || data.msg || data.error_description)) || ('HTTP ' + res.status);
+    throw new Error(m);
+  }
+  return data;
+}
+
+async function authedRpc(name, body) {
+  if (!(await ensureSession())) { showLogin('Sessão expirada. Entre novamente.'); throw new Error('nao_autenticado'); }
+  try {
+    return await rpc(name, body, true);
+  } catch (e) {
+    if (String(e.message).includes('HTTP 401') || String(e.message).includes('JWT')) {
+      if (await refresh()) return rpc(name, body, true);
+      saveSession(null);
+      showLogin('Sessão expirada. Entre novamente.');
+      throw e;
+    }
+    throw e;
+  }
+}
+
+async function loadStatus(silent) {
+  try {
+    const cat = await rpc(CATALOG_RPC, {}, false);
+    const off = !!(cat && cat.disabled === true);
+    const badge = $('badge');
+    badge.className = 'badge ' + (off ? 'off' : 'on');
+    $('badgeTitle').textContent = off ? 'Site desligado' : 'Site ativo';
+    $('badgeText').textContent = off
+      ? 'O site está fora do ar para todos neste momento.'
+      : 'Todos os usuários podem acessar normalmente.';
+    $('btnOff').disabled = off;
+    $('btnOn').disabled = !off;
+    if (!silent) setMsg(off
+      ? 'Site desligado. Nenhum dado foi apagado — ao religar, tudo volta exatamente como estava.'
+      : 'Site religado. Os usuários voltaram a acessar o sistema.', 'ok');
+    return off;
+  } catch (e) {
+    if (!silent) setMsg(explain(e), 'err');
+    return null;
+  }
+}
+
+function setMsg(text, kind) {
+  const el = $('msg');
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+$('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = $('btnLogin');
+  btn.disabled = true;
+  setLoginMsg('Verificando…');
+  try {
+    await login($('email').value.trim(), $('password').value);
+    $('password').value = '';
+    showPanel();
+    await loadStatus(true);
+    setMsg('');
+  } catch (e) {
+    setLoginMsg(explain(e), 'err');
+  }
+  btn.disabled = false;
+});
+
+function setLoginMsg(text, kind) {
+  const el = $('loginMsg');
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+$('btnCheck').addEventListener('click', async () => {
+  setMsg('');
+  const off = await loadStatus(false);
+  if (off === null) setMsg('Não foi possível verificar o estado.', 'err');
+  else setMsg('Estado verificado.', 'ok');
+});
+
+$('btnOff').addEventListener('click', async () => {
+  setMsg('Desligando…');
+  try {
+    await authedRpc(TOGGLE_RPC, { p_disabled: true });
+    await loadStatus(false);
+  } catch (e) {
+    setMsg(explain(e), 'err');
+    loadStatus(true);
+  }
+});
+
+$('btnOn').addEventListener('click', async () => {
+  setMsg('Religando…');
+  try {
+    await authedRpc(TOGGLE_RPC, { p_disabled: false });
+    await loadStatus(false);
+  } catch (e) {
+    setMsg(explain(e), 'err');
+    loadStatus(true);
+  }
+});
+
+(async function init() {
+  if (session) {
+    if (await ensureSession()) {
+      showPanel();
+      await loadStatus(true);
+      return;
+    }
+  }
+  showLogin();
+})();
+</script>
+</body>
+</html>
